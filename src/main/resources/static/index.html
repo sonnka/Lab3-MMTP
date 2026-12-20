@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ЛР 3. Матрична гра «Банківський антифрод проти шахраїв»</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%232563eb%22 d=%22M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/><path d="m8.5 12 2.5 2.5 4.5-5" class="tick"/></svg>
+    </div>
+    <div>
+      <div class="brand-title" id="gameTitle">Банківський антифрод проти шахраїв</div>
+      <div class="brand-sub">Матрична гра двох осіб з нульовою сумою · ЛР № 3</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-tab="about" role="tab">Опис гри</button>
+    <button class="tab" data-tab="matrix" role="tab">Матриця гри</button>
+    <button class="tab active" data-tab="play" role="tab">Гра</button>
+  </nav>
+</header>
+
+<main>
+  <section class="page" id="page-about" hidden>
+    <div class="card about-intro">
+      <h2>Про гру</h2>
+      <p id="aboutDescription"></p>
+      <p class="rules">
+        Кожен раунд — це тиждень роботи банку. Ви граєте за <b class="a" id="aboutPlayerA"></b> і обираєте захід захисту.
+        <b class="b" id="aboutPlayerB"></b> одночасно і випадково обирає схему атаки. Виграш визначає платіжна матриця:
+        «+» — гроші клієнтів урятовано, «−» — гроші викрадено. Виграш шахраїв дорівнює виграшу банку зі знаком «−».
+        Кожна 1 тис. грн змінює довіру клієнтів на 2 %. Довіра 0 % — клієнти йдуть з банку, 100 % — шахраї відмовляються від атак.
+      </p>
+    </div>
+    <div class="about-grid">
+      <div class="card">
+        <h3><span class="dot a"></span>Стратегії гравця A — <span id="aboutPlayerA2"></span></h3>
+        <div class="strategy-list" id="aboutStrategiesA"></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot b"></span>Стратегії гравця B — <span id="aboutPlayerB2"></span></h3>
+        <div class="strategy-list" id="aboutStrategiesB"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-matrix" hidden>
+    <div class="matrix-layout">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Задання виграшів гравця A</h2>
+            <p class="muted">Елемент a<sub>ij</sub> — виграш банку в ситуації (A<sub>i</sub>, B<sub>j</sub>), тис. грн.
+              Введіть цілі числа від <span id="minPayoff"></span> до <span id="maxPayoff"></span>. Нова матриця починає нову гру.</p>
+          </div>
+        </div>
+        <table class="matrix-table editable" id="editTable"></table>
+        <div class="matrix-actions">
+          <span class="status" id="matrixStatus"></span>
+          <button class="btn ghost" id="btnDefault">Стандартна матриця</button>
+          <button class="btn ghost" id="btnRevert">Скасувати зміни</button>
+          <button class="btn primary" id="btnApply">Застосувати зміни</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Перегляд матриці гри</h2>
+        <p class="muted">Поточна матриця на сервері з мінімумами рядків і максимумами стовпців</p>
+        <table class="matrix-table" id="viewTableA"></table>
+        <h3 class="sub">Матриця виграшів гравця B = −A</h3>
+        <table class="matrix-table" id="viewTableB"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-play">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Раунд</div>
+        <div class="stat-value" id="statRound">0</div>
+        <div class="stat-note">зіграно розіграшів</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label a" id="statPlayerA">Антифрод-служба банку</div>
+        <div class="stat-value" id="statTotalA">0</div>
+        <div class="stat-note">рахунок, тис. грн</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label b" id="statPlayerB">Шахрайська група</div>
+        <div class="stat-value" id="statTotalB">0</div>
+        <div class="stat-note">рахунок, тис. грн</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Довіра клієнтів</div>
+        <div class="stat-value" id="statTrust">50 %</div>
+        <div class="trust-track"><div class="trust-fill" id="trustFill"></div><div class="trust-start"></div></div>
+        <div class="stat-note">старт — 50 %</div>
+      </div>
+    </div>
+
+    <div class="play-grid">
+      <div class="card">
+        <h2>Ваш хід</h2>
+        <p class="muted">Оберіть захід захисту на цей тиждень</p>
+        <div class="choices" id="choices"></div>
+      </div>
+
+      <div class="card arena">
+        <h2>Результат раунду</h2>
+        <p class="muted">Супротивник обирає схему випадково</p>
+        <div class="duel">
+          <div class="duel-tile a" id="duelA">
+            <div class="duel-icon" id="duelAIcon"></div>
+            <div><div class="duel-cap">Ваш хід</div><div class="duel-name" id="duelAName">—</div></div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="duel-tile b" id="duelB">
+            <div class="duel-icon" id="duelBIcon"></div>
+            <div><div class="duel-cap">Хід супротивника</div><div class="duel-name" id="duelBName">—</div></div>
+          </div>
+        </div>
+        <div class="outcome" id="outcome">
+          <div class="placeholder">Зробіть перший хід — оберіть захід захисту ліворуч</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Матриця гри</h2>
+        <p class="muted">Виграші гравця A, тис. грн</p>
+        <table class="mini" id="miniMatrix"></table>
+        <p class="hint">Рядки — ваші заходи (A), стовпці — схеми супротивника (B). Рамкою виділено поточну ігрову ситуацію.</p>
+      </div>
+    </div>
+
+    <div class="card history">
+      <div class="card-head">
+        <div>
+          <h2>Історія ходів</h2>
+          <p class="muted">Найновіший раунд угорі</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="btnNewGame">Нова гра</button>
+          <button class="btn primary" id="btnMaximin">Оптимальна стратегія (максимін)</button>
+        </div>
+      </div>
+      <table class="history-table">
+        <thead><tr><th>№</th><th>Ваш хід (A)</th><th>Хід супротивника (B)</th><th>Виграш A</th><th>Виграш B</th><th>Рахунок A</th><th>Довіра</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="maximinOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="maximinTitle">
+    <div class="modal-head">
+      <h2 id="maximinTitle">Оптимальна стратегія гравця A (принцип максиміну)</h2>
+      <button class="close" id="btnCloseMaximin" aria-label="Закрити">×</button>
+    </div>
+    <div id="maximinBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="modal end">
+    <div class="end-icon" id="endIcon"></div>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="btn primary" id="btnEndNewGame">Нова гра</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
